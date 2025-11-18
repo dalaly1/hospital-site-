@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المستشفى الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== Global Styles ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --accent: #10B981;
+            --accent-dark: #059669;
+            --danger: #EF4444;
+            --text: #1F2937;
+            --text-light: #6B7280;
+            --bg: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+            --border: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+            background: var(--bg);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            background: var(--bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .btn-login {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* ===== Hero Section ===== */
+        .hero {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            padding: 5rem 0;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-text {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight {
+            color: var(--primary);
+            display: block;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-image {
+            position: relative;
+            animation: fadeInRight 0.8s ease-out;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* ===== Stats Section ===== */
+        .stats {
+            background: var(--primary);
+            color: white;
+            padding: 3rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+        }
+
+        /* ===== Section Styles ===== */
+        section {
+            padding: 5rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-description {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== Services Section ===== */
+        .services {
+            background: var(--bg-secondary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .service-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            margin: 0 auto 1rem;
+        }
+
+        .service-icon.accent {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .service-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .service-description {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ===== Clinics Section ===== */
+        .clinics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .clinic-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .clinic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .clinic-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .clinic-content {
+            padding: 1.5rem;
+        }
+
+        .clinic-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .clinic-icon {
+            font-size: 2rem;
+            background: rgba(59, 130, 246, 0.1);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+        }
+
+        .clinic-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .clinic-description {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ===== Doctors Section ===== */
+        .doctors {
+            background: var(--bg-secondary);
+        }
+
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .doctor-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .doctor-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .doctor-info h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .doctor-specialty {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-clinic {
+            display: inline-block;
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text);
+        }
+
+        .doctor-bio {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .doctor-meta {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .doctor-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .doctor-fee {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .fee-label {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .fee-amount {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ===== Technologies Section ===== */
+        .technologies-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .tech-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            transition: all 0.3s;
+        }
+
+        .tech-card:hover {
+            box-shadow: var(--shadow-xl);
+        }
+
+        .tech-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tech-content {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tech-category {
+            display: inline-block;
+            background: var(--bg-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+
+        .tech-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .tech-name-en {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-description {
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-features {
+            margin-top: auto;
+        }
+
+        .tech-features h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .tech-features ul {
+            list-style: none;
+        }
+
+        .tech-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .tech-features li::before {
+            content: "✓";
+            color: var(--accent);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ===== Why Us Section ===== */
+        .why-us-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .features-list {
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-icon {
+            background: var(--accent);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .feature-item p {
+            font-size: 1.125rem;
+        }
+
+        .why-us-image img {
+            width: 100%;
+            height: 600px;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* ===== CTA Section ===== */
+        .cta {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            text-align: center;
+            padding: 5rem 0;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .cta-description {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        /* ===== Contact Section ===== */
+        .contact {
+            background: var(--bg-secondary);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .contact-icon {
+            font-size: 2rem;
+            background: rgba(59, 130, 246, 0.1);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .contact-item h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .contact-item p {
+            color: var(--text-light);
+        }
+
+        .contact-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: var(--text);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-col h3,
+        .footer-col h4 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-col p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .footer-col ul li a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .footer-col ul li a:hover {
+            opacity: 1;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+
+        /* ===== Modal Styles ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 3% auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideDown 0.3s;
+        }
+
+        .modal-large {
+            max-width: 700px;
+        }
+
+        .close {
+            color: var(--text-light);
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: var(--text);
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            clear: both;
+            padding-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .appointment-types {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .appointment-type {
+            cursor: pointer;
+        }
+
+        .appointment-type input[type="radio"] {
+            display: none;
+        }
+
+        .type-card {
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .appointment-type input[type="radio"]:checked + .type-card {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .type-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .type-desc {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+
+        /* ===== Appointments Page ===== */
+        .appointments-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .appointments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .appointments-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .appointment-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .appointment-date-box {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .appointment-day {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .appointment-month {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .appointment-details h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .appointment-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .appointment-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-scheduled {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* ===== Hidden Class ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== Animations ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 1024px) {
+            .hero-content,
+            .why-us-content,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .services-grid,
+            .clinics-grid,
+            .doctors-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .appointment-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .services-grid,
+            .clinics-grid,
+            .doctors-grid,
+            .technologies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-card {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .appointment-types {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <h2>🏥 مستشفى الرعاية الصحية</h2>
+                </div>
+                <ul class="nav-links">
+                    <li><a onclick="showPage('home')" class="active">الرئيسية</a></li>
+                    <li><a onclick="showPage('clinics')">العيادات</a></li>
+                    <li><a onclick="showPage('doctors')">الأطباء</a></li>
+                    <li><a onclick="showPage('technologies')">التقنيات</a></li>
+                    <li><a onclick="showPage('contact')">تواصل معنا</a></li>
+                    <li><a onclick="showPage('appointments')" id="myAppointmentsLink" class="hidden">مواعيدي</a></li>
+                </ul>
+                <button class="btn-login" id="authBtn" onclick="showLoginModal()">تسجيل الدخول</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="homePage">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <span class="badge">رعاية صحية متميزة</span>
+                        <h1 class="hero-title">
+                            مستشفى الرعاية
+                            <span class="highlight">الصحية المتقدمة</span>
+                        </h1>
+                        <p class="hero-description">
+                            نقدم أفضل خدمات الرعاية الصحية باستخدام أحدث التقنيات الطبية وفريق من أمهر الأطباء والاستشاريين
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="btn btn-primary" onclick="showBookingModal()">
+                                📅 احجز موعدك الآن
+                            </button>
+                            <button class="btn btn-secondary" onclick="showPage('doctors')">
+                                👨‍⚕️ تصفح الأطباء
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=800" alt="فريق طبي">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <p class="stat-number">50+</p>
+                        <p class="stat-label">طبيب واستشاري</p>
+                    </div>
+                    <div class="stat-item">
+                        <p class="stat-number">15+</p>
+                        <p class="stat-label">عيادة متخصصة</p>
+                    </div>
+                    <div class="stat-item">
+                        <p class="stat-number">10,000+</p>
+                        <p class="stat-label">مريض راضٍ</p>
+                    </div>
+                    <div class="stat-item">
+                        <p class="stat-number">24/7</p>
+                        <p class="stat-label">خدمة طوارئ</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge">خدماتنا</span>
+                    <h2 class="section-title">ما نقدمه لك</h2>
+                    <p class="section-description">
+                        نوفر مجموعة شاملة من الخدمات الطبية المتميزة لضمان صحتك وراحتك
+                    </p>
+                </div>
+
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">📅</div>
+                        <h3 class="service-title">حجز المواعيد</h3>
+                        <p class="service-description">
+                            احجز موعدك بسهولة مع الطبيب المناسب في الوقت الذي يناسبك
+                        </p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon accent">📹</div>
+                        <h3 class="service-title">استشارات عن بعد</h3>
+                        <p class="service-description">
+                            احصل على استشارة طبية من منزلك عبر الفيديو مع أفضل الأطباء
+                        </p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">⚡</div>
+                        <h3 class="service-title">تقنيات متقدمة</h3>
+                        <p class="service-description">
+                            نستخدم أحدث التقنيات الطبية لتشخيص وعلاج الأمراض بدقة عالية
+                        </p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon accent">🕐</div>
+                        <h3 class="service-title">خدمة 24/7</h3>
+                        <p class="service-description">
+                            نحن متواجدون على مدار الساعة لتقديم الرعاية الطبية العاجلة
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta">
+            <div class="container">
+                <h2 class="cta-title">جاهز لبدء رحلتك الصحية؟</h2>
+                <p class="cta-description">
+                    احجز موعدك الآن واحصل على أفضل رعاية صحية من فريقنا الطبي المتميز
+                </p>
+                <button class="btn btn-white" onclick="showBookingModal()">
+                    📅 احجز موعدك الآن
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Clinics Page -->
+    <section id="clinicsPage" class="clinics hidden">
+        <div class="container">
+            <div class="section-header">
+                <span class="badge">عياداتنا</span>
+                <h2 class="section-title">العيادات المتخصصة</h2>
+            </div>
+
+            <div class="clinics-grid" id="clinicsContainer">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Doctors Page -->
+    <section id="doctorsPage" class="doctors hidden">
+        <div class="container">
+            <div class="section-header">
+                <span class="badge">كادرنا الطبي</span>
+                <h2 class="section-title">الأطباء والاستشاريون</h2>
+                <p class="section-description">
+                    فريق من أمهر الأطباء والاستشاريين المتخصصين في مختلف المجالات الطبية
+                </p>
+            </div>
+
+            <div class="doctors-grid" id="doctorsContainer">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Technologies Page -->
+    <section id="technologiesPage" class="technologies hidden">
+        <div class="container">
+            <div class="section-header">
+                <span class="badge">تقنياتنا الطبية</span>
+                <h2 class="section-title">أحدث التقنيات الطبية</h2>
+                <p class="section-description">
+                    نستخدم أحدث التقنيات والأجهزة الطبية المتطورة لتقديم أفضل رعاية صحية
+                </p>
+            </div>
+
+            <div class="technologies-grid" id="technologiesContainer">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Page -->
+    <section id="contactPage" class="contact hidden">
+        <div class="container">
+            <div class="section-header">
+                <span class="badge">تواصل معنا</span>
+                <h2 class="section-title">نحن هنا لخدمتك</h2>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <h4>الهاتف</h4>
+                            <p>920000000</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div>
+                            <h4>البريد الإلكتروني</h4>
+                            <p>info@hospital.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <h4>العنوان</h4>
+                            <p>الرياض، المملكة العربية السعودية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="contact-form" onsubmit="handleContactForm(event)">
+                    <input type="text" placeholder="الاسم الكامل" required>
+                    <input type="email" placeholder="البريد الإلكتروني" required>
+                    <input type="tel" placeholder="رقم الجوال" required>
+                    <textarea placeholder="رسالتك" rows="5" required></textarea>
+                    <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointments Page -->
+    <section id="appointmentsPage" class="hidden" style="padding: 5rem 0; background: var(--bg-secondary);">
+        <div class="container appointments-container">
+            <div class="appointments-header">
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 0.5rem;">مواعيدي</h2>
+                    <p class="section-description" style="margin: 0;">جميع مواعيدك الطبية في مكان واحد</p>
+                </div>
+                <button class="btn btn-primary" onclick="showBookingModal()">
+                    ➕ حجز موعد جديد
+                </button>
+            </div>
+
+            <div class="appointments-grid" id="appointmentsContainer">
+                <!-- Will be populated by JavaScript -->
+            </div>
+
+            <div id="emptyAppointments" class="empty-state hidden">
+                <div class="empty-state-icon">📅</div>
+                <h3>لا توجد مواعيد</h3>
+                <p>لم تقم بحجز أي موعد بعد</p>
+                <button class="btn btn-primary" onclick="showBookingModal()">احجز موعدك الأول</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h3>نظام إدارة المستشفى الذكي</h3>
+                    <p>نقدم أفضل خدمات الرعاية الصحية باستخدام أحدث التقنيات الطبية</p>
+                </div>
+                <div class="footer-col">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a onclick="showPage('clinics')">العيادات</a></li>
+                        <li><a onclick="showPage('doctors')">الأطباء</a></li>
+                        <li><a onclick="showPage('technologies')">التقنيات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>الخدمات</h4>
+                    <ul>
+                        <li>حجز المواعيد</li>
+                        <li>استشارات عن بعد</li>
+                        <li>الفحوصات الطبية</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>تواصل معنا</h4>
+                    <ul>
+                        <li>البريد: info@hospital.com</li>
+                        <li>الهاتف: 920000000</li>
+                        <li>العنوان: الرياض، السعودية</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 نظام إدارة المستشفى الذكي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>تسجيل الدخول</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>رقم الهوية الوطنية</label>
+                    <input type="text" id="nationalId" placeholder="أدخل رقم الهوية" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الجوال</label>
+                    <input type="tel" id="phoneNumber" placeholder="05xxxxxxxx" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">دخول</button>
+                <p class="text-center mt-3">
+                    ليس لديك حساب؟ <a href="#" onclick="showRegisterModal()" style="color: var(--primary); font-weight: 600;">سجل الآن</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>تسجيل حساب جديد</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="regName" placeholder="أدخل اسمك الكامل" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهوية الوطنية</label>
+                    <input type="text" id="regNationalId" placeholder="أدخل رقم الهوية" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الجوال</label>
+                    <input type="tel" id="regPhone" placeholder="05xxxxxxxx" required>
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني (اختياري)</label>
+                    <input type="email" id="regEmail" placeholder="example@email.com">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">تسجيل</button>
+                <p class="text-center mt-3">
+                    لديك حساب؟ <a href="#" onclick="showLoginModal()" style="color: var(--primary); font-weight: 600;">سجل دخول</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeModal('bookingModal')">&times;</span>
+            <h2>حجز موعد جديد</h2>
+            <form onsubmit="handleBooking(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>العيادة</label>
+                        <select id="bookClinic" required>
+                            <option value="">اختر العيادة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الطبيب</label>
+                        <select id="bookDoctor" required>
+                            <option value="">اختر الطبيب</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التاريخ</label>
+                        <input type="date" id="bookDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوقت</label>
+                        <select id="bookTime" required>
+                            <option value="">اختر الوقت</option>
+                            <option value="09:00">09:00 صباحاً</option>
+                            <option value="10:00">10:00 صباحاً</option>
+                            <option value="11:00">11:00 صباحاً</option>
+                            <option value="14:00">02:00 مساءً</option>
+                            <option value="15:00">03:00 مساءً</option>
+                            <option value="16:00">04:00 مساءً</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>نوع الموعد</label>
+                    <div class="appointment-types">
+                        <label class="appointment-type">
+                            <input type="radio" name="appointmentType" value="in-person" checked>
+                            <div class="type-card">
+                                <div class="type-icon">🏥</div>
+                                <div class="type-title">حضوري</div>
+                                <div class="type-desc">زيارة المستشفى</div>
+                            </div>
+                        </label>
+                        <label class="appointment-type">
+                            <input type="radio" name="appointmentType" value="telemedicine">
+                            <div class="type-card">
+                                <div class="type-icon">📹</div>
+                                <div class="type-title">عن بعد</div>
+                                <div class="type-desc">استشارة فيديو</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات (اختياري)</label>
+                    <textarea id="bookNotes" rows="3" placeholder="أضف أي ملاحظات..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">✅ تأكيد الحجز</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ===== Data =====
+        const clinicsData = [
+            {
+                id: 1,
+                nameAr: "عيادة القلب والأوعية الدموية",
+                nameEn: "Cardiology",
+                description: "عيادة متخصصة في أمراض القلب والأوعية الدموية مع أحدث التقنيات التشخيصية والعلاجية",
+                image: "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?w=600"
+            },
+            {
+                id: 2,
+                nameAr: "عيادة العظام والمفاصل",
+                nameEn: "Orthopedics",
+                description: "تشخيص وعلاج أمراض العظام والمفاصل والعمود الفقري بأحدث الطرق",
+                image: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=600"
+            },
+            {
+                id: 3,
+                nameAr: "عيادة الأطفال",
+                nameEn: "Pediatrics",
+                description: "رعاية صحية شاملة للأطفال من الولادة حتى سن المراهقة",
+                image: "https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=600"
+            },
+            {
+                id: 4,
+                nameAr: "عيادة الأسنان",
+                nameEn: "Dentistry",
+                description: "خدمات طب الأسنان الشاملة من العلاج إلى التجميل",
+                image: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=600"
+            },
+            {
+                id: 5,
+                nameAr: "عيادة الجلدية والتجميل",
+                nameEn: "Dermatology",
+                description: "علاج أمراض الجلد والشعر مع خدمات التجميل الطبي",
+                image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600"
+            },
+            {
+                id: 6,
+                nameAr: "عيادة النساء والولادة",
+                nameEn: "Obstetrics & Gynecology",
+                description: "رعاية صحية متكاملة للمرأة في جميع مراحل حياتها",
+                image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600"
+            }
+        ];
+
+        const doctorsData = [
+            {
+                id: 1,
+                clinicId: 1,
+                nameAr: "د. أحمد محمد السعيد",
+                specialty: "استشاري أمراض القلب",
+                clinic: "عيادة القلب والأوعية الدموية",
+                bio: "استشاري أمراض القلب والأوعية الدموية مع خبرة 15 عاماً في التشخيص والعلاج",
+                image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400",
+                experience: 15,
+                rating: 4.9,
+                fee: 300,
+                waitingPatients: 5
+            },
+            {
+                id: 2,
+                clinicId: 2,
+                nameAr: "د. سارة عبدالله الأحمد",
+                specialty: "استشارية جراحة العظام",
+                clinic: "عيادة العظام والمفاصل",
+                bio: "استشارية جراحة العظام والمفاصل مع تخصص في جراحة العمود الفقري",
+                image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400",
+                experience: 12,
+                rating: 4.8,
+                fee: 350,
+                waitingPatients: 3
+            },
+            {
+                id: 3,
+                clinicId: 3,
+                nameAr: "د. محمد علي الخالدي",
+                specialty: "استشاري طب الأطفال",
+                clinic: "عيادة الأطفال",
+                bio: "استشاري طب الأطفال وحديثي الولادة مع خبرة واسعة في رعاية الأطفال",
+                image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400",
+                experience: 18,
+                rating: 5.0,
+                fee: 250,
+                waitingPatients: 8
+            },
+            {
+                id: 4,
+                clinicId: 4,
+                nameAr: "د. فاطمة حسن العمري",
+                specialty: "استشارية طب الأسنان",
+                clinic: "عيادة الأسنان",
+                bio: "استشارية طب الأسنان التجميلي والعلاجي مع أحدث التقنيات",
+                image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400",
+                experience: 10,
+                rating: 4.7,
+                fee: 200,
+                waitingPatients: 2
+            },
+            {
+                id: 5,
+                clinicId: 5,
+                nameAr: "د. خالد عبدالرحمن النمر",
+                specialty: "استشاري الأمراض الجلدية",
+                clinic: "عيادة الجلدية والتجميل",
+                bio: "استشاري الأمراض الجلدية والتجميل الطبي مع خبرة في الليزر",
+                image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400",
+                experience: 14,
+                rating: 4.9,
+                fee: 280,
+                waitingPatients: 4
+            },
+            {
+                id: 6,
+                clinicId: 6,
+                nameAr: "د. نورة سعد المطيري",
+                specialty: "استشارية نساء وولادة",
+                clinic: "عيادة النساء والولادة",
+                bio: "استشارية نساء وولادة مع تخصص في الحمل عالي الخطورة",
+                image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400",
+                experience: 16,
+                rating: 5.0,
+                fee: 320,
+                waitingPatients: 6
+            }
+        ];
+
+        const technologiesData = [
+            {
+                id: 1,
+                nameAr: "جهاز الرنين المغناطيسي",
+                nameEn: "MRI Scanner",
+                description: "جهاز رنين مغناطيسي متطور لتصوير الأنسجة والأعضاء بدقة عالية",
+                image: "https://images.unsplash.com/photo-1516549655169-df83a0774514?w=600",
+                category: "التصوير الطبي",
+                features: ["دقة عالية في التصوير", "آمن وغير مؤلم", "تشخيص دقيق للأمراض"]
+            },
+            {
+                id: 2,
+                nameAr: "جهاز الأشعة المقطعية",
+                nameEn: "CT Scanner",
+                description: "أحدث أجهزة الأشعة المقطعية للتشخيص السريع والدقيق",
+                image: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=600",
+                category: "التصوير الطبي",
+                features: ["سرعة في التصوير", "صور ثلاثية الأبعاد", "تقليل جرعة الإشعاع"]
+            },
+            {
+                id: 3,
+                nameAr: "جهاز القسطرة القلبية",
+                nameEn: "Cardiac Catheterization",
+                description: "تقنية متقدمة لتشخيص وعلاج أمراض القلب والشرايين",
+                image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600",
+                category: "أمراض القلب",
+                features: ["تشخيص دقيق", "علاج فوري", "تقنية طفيفة التوغل"]
+            },
+            {
+                id: 4,
+                nameAr: "الروبوت الجراحي",
+                nameEn: "Surgical Robot",
+                description: "روبوت جراحي متطور لإجراء العمليات بدقة عالية",
+                image: "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?w=600",
+                category: "الجراحة",
+                features: ["دقة فائقة", "شقوق صغيرة", "تعافي أسرع"]
+            }
+        ];
+
+        // ===== Page Navigation =====
+        function showPage(pageName) {
+            // Hide all pages
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('clinicsPage').classList.add('hidden');
+            document.getElementById('doctorsPage').classList.add('hidden');
+            document.getElementById('technologiesPage').classList.add('hidden');
+            document.getElementById('contactPage').classList.add('hidden');
+            document.getElementById('appointmentsPage').classList.add('hidden');
+
+            // Show selected page
+            if (pageName === 'home') {
+                document.getElementById('homePage').classList.remove('hidden');
+            } else if (pageName === 'clinics') {
+                document.getElementById('clinicsPage').classList.remove('hidden');
+            } else if (pageName === 'doctors') {
+                document.getElementById('doctorsPage').classList.remove('hidden');
+            } else if (pageName === 'technologies') {
+                document.getElementById('technologiesPage').classList.remove('hidden');
+            } else if (pageName === 'contact') {
+                document.getElementById('contactPage').classList.remove('hidden');
+            } else if (pageName === 'appointments') {
+                document.getElementById('appointmentsPage').classList.remove('hidden');
+                loadAppointments();
+            }
+
+            // Update active nav link
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // ===== Initialize =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClinics();
+            loadDoctors();
+            loadTechnologies();
+            setupBookingModal();
+            setMinDate();
+            checkUserLogin();
+        });
+
+        // ===== Load Data Functions =====
+        function loadClinics() {
+            const container = document.getElementById('clinicsContainer');
+            container.innerHTML = clinicsData.map(clinic => `
+                <div class="clinic-card">
+                    <img src="${clinic.image}" alt="${clinic.nameAr}" class="clinic-image">
+                    <div class="clinic-content">
+                        <div class="clinic-header">
+                            <div class="clinic-icon">🏥</div>
+                            <div>
+                                <h3 class="clinic-title">${clinic.nameAr}</h3>
+                                <p style="font-size: 0.875rem; color: var(--text-light);">${clinic.nameEn}</p>
+                            </div>
+                        </div>
+                        <p class="clinic-description">${clinic.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadDoctors() {
+            const container = document.getElementById('doctorsContainer');
+            container.innerHTML = doctorsData.map(doctor => `
+                <div class="doctor-card">
+                    <div class="doctor-header">
+                        <img src="${doctor.image}" alt="${doctor.nameAr}" class="doctor-image">
+                        <div class="doctor-info">
+                            <h3>${doctor.nameAr}</h3>
+                            <p class="doctor-specialty">${doctor.specialty}</p>
+                            <span class="doctor-clinic">${doctor.clinic}</span>
+                        </div>
+                    </div>
+                    <p class="doctor-bio">${doctor.bio}</p>
+                    <div class="doctor-meta">
+                        <div class="doctor-meta-item">
+                            🏆 ${doctor.experience} سنة خبرة
+                        </div>
+                        <div class="doctor-meta-item">
+                            ⭐ ${doctor.rating}/5
+                        </div>
+                        <div class="doctor-meta-item">
+                            👥 ${doctor.waitingPatients} بالانتظار
+                        </div>
+                    </div>
+                    <div class="doctor-fee">
+                        <span class="fee-label">رسوم الكشف</span>
+                        <span class="fee-amount">${doctor.fee} ريال</span>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="bookWithDoctor(${doctor.id})">
+                        📅 احجز موعد
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function loadTechnologies() {
+            const container = document.getElementById('technologiesContainer');
+            container.innerHTML = technologiesData.map(tech => `
+                <div class="tech-card">
+                    <img src="${tech.image}" alt="${tech.nameAr}" class="tech-image">
+                    <div class="tech-content">
+                        <span class="tech-category">${tech.category}</span>
+                        <h3 class="tech-title">${tech.nameAr}</h3>
+                        <p class="tech-name-en">${tech.nameEn}</p>
+                        <p class="tech-description">${tech.description}</p>
+                        <div class="tech-features">
+                            <h4>المميزات:</h4>
+                            <ul>
+                                ${tech.features.map(feature => `<li>${feature}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAppointments() {
+            const user = JSON.parse(localStorage.getItem('hospitalUser'));
+            if (!user) {
+                showPage('home');
+                showLoginModal();
+                return;
+            }
+
+            const appointments = JSON.parse(localStorage.getItem('hospitalAppointments') || '[]');
+            const userAppointments = appointments.filter(apt => apt.userId === user.id);
+
+            const container = document.getElementById('appointmentsContainer');
+            const emptyState = document.getElementById('emptyAppointments');
+
+            if (userAppointments.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = userAppointments.map(apt => {
+                const doctor = doctorsData.find(d => d.id === apt.doctorId);
+                const clinic = clinicsData.find(c => c.id === apt.clinicId);
+                const date = new Date(apt.date);
+                const day = date.getDate();
+                const month = date.toLocaleDateString('ar-SA', { month: 'long' });
+                const typeText = apt.type === 'in-person' ? '🏥 حضوري' : '📹 عن بعد';
+                const statusClass = apt.status === 'scheduled' ? 'status-scheduled' : 'status-cancelled';
+                const statusText = apt.status === 'scheduled' ? 'مجدول' : 'ملغي';
+
+                return `
+                    <div class="appointment-card">
+                        <div class="appointment-date-box">
+                            <div class="appointment-day">${day}</div>
+                            <div class="appointment-month">${month}</div>
+                        </div>
+                        <div class="appointment-details">
+                            <h3>${doctor.nameAr}</h3>
+                            <p style="color: var(--text-light); margin-bottom: 0.5rem;">${clinic.nameAr}</p>
+                            <div class="appointment-info">
+                                <div class="appointment-info-item">
+                                    🕐 ${apt.time}
+                                </div>
+                                <div class="appointment-info-item">
+                                    ${typeText}
+                                </div>
+                                <span class="appointment-status ${statusClass}">${statusText}</span>
+                            </div>
+                        </div>
+                        ${apt.status === 'scheduled' ? `
+                            <button class="btn btn-danger btn-sm" onclick="cancelAppointment(${apt.id})">
+                                ❌ إلغاء
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function cancelAppointment(appointmentId) {
+            if (!confirm('هل أنت متأكد من إلغاء هذا الموعد؟')) {
+                return;
+            }
+
+            const appointments = JSON.parse(localStorage.getItem('hospitalAppointments') || '[]');
+            const index = appointments.findIndex(apt => apt.id === appointmentId);
+            
+            if (index !== -1) {
+                appointments[index].status = 'cancelled';
+                localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+                alert('تم إلغاء الموعد بنجاح');
+                loadAppointments();
+            }
+        }
+
+        // ===== Modal Functions =====
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function showRegisterModal() {
+            closeModal('loginModal');
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        function showBookingModal() {
+            const user = localStorage.getItem('hospitalUser');
+            if (!user) {
+                alert('الرجاء تسجيل الدخول أولاً');
+                showLoginModal();
+                return;
+            }
+            document.getElementById('bookingModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // ===== Authentication Functions =====
+        function handleLogin(event) {
+            event.preventDefault();
+            const nationalId = document.getElementById('nationalId').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+
+            const users = JSON.parse(localStorage.getItem('hospitalUsers') || '[]');
+            const user = users.find(u => u.nationalId === nationalId && u.phoneNumber === phoneNumber);
+
+            if (user) {
+                localStorage.setItem('hospitalUser', JSON.stringify(user));
+                alert('تم تسجيل الدخول بنجاح! 🎉');
+                closeModal('loginModal');
+                updateUIForLoggedInUser(user);
+            } else {
+                alert('رقم الهوية أو رقم الجوال غير صحيح');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value;
+            const nationalId = document.getElementById('regNationalId').value;
+            const phoneNumber = document.getElementById('regPhone').value;
+            const email = document.getElementById('regEmail').value;
+
+            const users = JSON.parse(localStorage.getItem('hospitalUsers') || '[]');
+            
+            if (users.find(u => u.nationalId === nationalId)) {
+                alert('هذا الرقم الوطني مسجل مسبقاً');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                nationalId,
+                phoneNumber,
+                email,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('hospitalUsers', JSON.stringify(users));
+            localStorage.setItem('hospitalUser', JSON.stringify(newUser));
+
+            alert('تم التسجيل بنجاح! 🎉');
+            closeModal('registerModal');
+            updateUIForLoggedInUser(newUser);
+        }
+
+        function updateUIForLoggedInUser(user) {
+            const authBtn = document.getElementById('authBtn');
+            authBtn.textContent = `مرحباً، ${user.name.split(' ')[0]}`;
+            authBtn.onclick = logout;
+            
+            // Show appointments link
+            document.getElementById('myAppointmentsLink').classList.remove('hidden');
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('hospitalUser');
+                location.reload();
+            }
+        }
+
+        function checkUserLogin() {
+            const currentUser = localStorage.getItem('hospitalUser');
+            if (currentUser) {
+                updateUIForLoggedInUser(JSON.parse(currentUser));
+            }
+        }
+
+        // ===== Booking Functions =====
+        function setupBookingModal() {
+            const clinicSelect = document.getElementById('bookClinic');
+            clinicSelect.innerHTML = '<option value="">اختر العيادة</option>' +
+                clinicsData.map(clinic => `<option value="${clinic.id}">${clinic.nameAr}</option>`).join('');
+
+            clinicSelect.addEventListener('change', function() {
+                const clinicId = parseInt(this.value);
+                const doctorSelect = document.getElementById('bookDoctor');
+                const filteredDoctors = doctorsData.filter(d => d.clinicId === clinicId);
+                
+                doctorSelect.innerHTML = '<option value="">اختر الطبيب</option>' +
+                    filteredDoctors.map(doctor => `<option value="${doctor.id}">${doctor.nameAr} - ${doctor.specialty}</option>`).join('');
+            });
+        }
+
+        function bookWithDoctor(doctorId) {
+            const user = localStorage.getItem('hospitalUser');
+            if (!user) {
+                alert('الرجاء تسجيل الدخول أولاً');
+                showLoginModal();
+                return;
+            }
+
+            const doctor = doctorsData.find(d => d.id === doctorId);
+            if (doctor) {
+                showBookingModal();
+                document.getElementById('bookClinic').value = doctor.clinicId;
+                document.getElementById('bookClinic').dispatchEvent(new Event('change'));
+                setTimeout(() => {
+                    document.getElementById('bookDoctor').value = doctorId;
+                }, 100);
+            }
+        }
+
+        function handleBooking(event) {
+            event.preventDefault();
+
+            const user = JSON.parse(localStorage.getItem('hospitalUser'));
+            const clinicId = document.getElementById('bookClinic').value;
+            const doctorId = document.getElementById('bookDoctor').value;
+            const date = document.getElementById('bookDate').value;
+            const time = document.getElementById('bookTime').value;
+            const type = document.querySelector('input[name="appointmentType"]:checked').value;
+            const notes = document.getElementById('bookNotes').value;
+
+            const appointment = {
+                id: Date.now(),
+                userId: user.id,
+                clinicId: parseInt(clinicId),
+                doctorId: parseInt(doctorId),
+                date,
+                time,
+                type,
+                notes,
+                status: 'scheduled',
+                createdAt: new Date().toISOString()
+            };
+
+            const appointments = JSON.parse(localStorage.getItem('hospitalAppointments') || '[]');
+            appointments.push(appointment);
+            localStorage.setItem('hospitalAppointments', JSON.stringify(appointments));
+
+            const doctor = doctorsData.find(d => d.id === parseInt(doctorId));
+            const typeText = type === 'in-person' ? 'حضوري' : 'استشارة عن بعد';
+
+            alert(`✅ تم حجز الموعد بنجاح!\n\n📅 التاريخ: ${date}\n🕐 الوقت: ${time}\n👨‍⚕️ الطبيب: ${doctor.nameAr}\n📍 النوع: ${typeText}\n\nسيتم التواصل معك قريباً لتأكيد الموعد.`);
+            closeModal('bookingModal');
+            event.target.reset();
+        }
+
+        // ===== Contact Form =====
+        function handleContactForm(event) {
+            event.preventDefault();
+            alert('شكراً لتواصلك معنا! سنرد عليك في أقرب وقت ممكن. 📧');
+            event.target.reset();
+        }
+
+        // ===== Utility Functions =====
+        function setMinDate() {
+            const dateInput = document.getElementById('bookDate');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.min = today;
+            }
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.querySelector('.nav-links');
+            if (navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+            } else {
+                navLinks.style.display = 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.right = '0';
+                navLinks.style.background = 'white';
+                navLinks.style.padding = '1rem';
+                navLinks.style.boxShadow = 'var(--shadow)';
+                navLinks.style.borderRadius = '0.5rem';
+                navLinks.style.zIndex = '1000';
+            }
+        }
+    </script>
+</body>
+</html>
+
